@@ -10,11 +10,7 @@ import cors from 'cors';
 const app = express();
 app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
-// remove accidental shell lines that were inserted here:
-// cd /Users/jchen/jobfinder
-// npm run dev
 
-// normalize multiple slashes and collapse duplicate /api segments (e.g. /api//api/... -> /api/...)
 app.use((req, _res, next) => {
   req.url = req.url.replace(/\/{2,}/g, '/');
   req.url = req.url.replace(/(\/api)+/g, '/api');
