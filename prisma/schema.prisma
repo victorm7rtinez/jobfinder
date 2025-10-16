@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum JobCategory {
+  OTHER
+  MOTION_GRAPHICS
+  THREE_D_ANIMATION
+  COMPUTER_SCIENCE
+  UI_UX_DESIGN
+  GAME_DEVELOPMENT
+}
+
+enum JobPlatform {
+  UPWORK
+  FREELANCER
+  FIVERR
+  BEHANCE
+  ARTSTATION
+  DRIBBBLE
+  UNITY_CONNECT
+  GITHUB_JOBS
+  OTHER
+}
+
+enum ApplicationStatus {
+  DRAFT
+  READY_TO_SUBMIT
+  SUBMITTED
+  UNDER_REVIEW
+  INTERVIEW
+  OFFER
+  REJECTED
+  ARCHIVED
+}
+
+model Candidate {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  name         String?
+  portfolioUrl String?
+  skills       String[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  resumes       Resume[]
+  applications  Application[]
+  jobBookmarks  JobBookmark[]
+}
+
+model Resume {
+  id          String    @id @default(cuid())
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  candidateId String
+  variantName String
+  filePath    String
+  skillsFocus String[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  applications Application[]
+
+  @@unique([candidateId, variantName])
+}
+
+model Job {
+  id             String        @id @default(cuid())
+  platform       JobPlatform
+  externalId     String?
+  title          String
+  company        String?
+  location       String?
+  url            String        @unique
+  description    String?       @db.Text
+  postedAt       DateTime?
+  scrapedAt      DateTime      @default(now())
+  category       JobCategory
+  keywords       String[]
+  compensation   String?
+  currency       String?
+  budgetMin      Int?
+  budgetMax      Int?
+  isRemote       Boolean       @default(false)
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  applications Application[]
+  bookmarks    JobBookmark[]
+
+  @@index([category])
+  @@index([platform])
+  @@unique([platform, externalId])
+}
+
+model Application {
+  id               String             @id @default(cuid())
+  candidate        Candidate          @relation(fields: [candidateId], references: [id])
+  candidateId      String
+  job              Job                @relation(fields: [jobId], references: [id])
+  jobId            String
+  resume           Resume?            @relation(fields: [resumeId], references: [id])
+  resumeId         String?
+  status           ApplicationStatus  @default(DRAFT)
+  summary          String?            @db.Text
+  submittedAt      DateTime?
+  lastStatusCheck  DateTime?
+  notes            String?            @db.Text
+  notificationLog  Json?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([status])
+  @@index([candidateId, jobId])
+  @@unique([candidateId, jobId])
+}
+
+model JobBookmark {
+  id          String    @id @default(cuid())
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  candidateId String
+  job         Job       @relation(fields: [jobId], references: [id])
+  jobId       String
+  createdAt   DateTime  @default(now())
+
+  @@unique([candidateId, jobId])
+}

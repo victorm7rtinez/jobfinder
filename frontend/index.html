@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JobFinder Control Panel</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>JobFinder Control Panel</h1>
+        <p>
+          Trigger API workflows, inspect job data, and monitor automation status.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>API Health & Jobs</h2>
+        <div class="actions">
+          <button id="healthBtn">Check Health</button>
+          <button id="jobsBtn">Load Recent Jobs</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Scraper Controls</h2>
+        <label>
+          Search Term
+          <input type="text" id="scrapeSearch" value="entry level full stack engineer remote freelance" />
+        </label>
+        <label>
+          Limit
+          <input type="number" id="scrapeLimit" value="20" min="1" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="scrapeDryRun" checked />
+          Dry Run (no persistence)
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="scrapePersist" />
+          Force persistence (ignored when dry run is enabled)
+        </label>
+        <div class="actions">
+          <button id="scrapeBtn">Trigger Upwork Scraper</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Application Materials</h2>
+        <p>
+          Generates tailored cover letters and resume snippets for unseen jobs and stores them in
+          <code>outputs/applications/</code>, then queues applications in Prisma.
+        </p>
+        <div class="actions">
+          <button id="generateBtn">Generate Materials</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Batch Application Workflow</h2>
+        <p>
+          Runs the batch processor. With approvals enabled it lists pending applications; otherwise it marks them submitted.
+        </p>
+        <div class="actions">
+          <button id="applyBtn">Run Batch Application</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Output</h2>
+        <pre id="output" class="output" aria-live="polite">Ready.</pre>
+      </section>
+    </main>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

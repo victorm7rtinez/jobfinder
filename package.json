@@ -1,0 +1,57 @@
+{
+  "name": "jobfinder",
+  "version": "0.1.0",
+  "description": "Freelance job aggregator that helps creative and technical specialists discover and apply to the best gigs.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only index.ts",
+    "build": "tsc --project tsconfig.json",
+    "start": "node dist/index.js",
+    "lint": "eslint .",
+    "scrape:dry-run": "ts-node src/scraper/run.ts --dry-run",
+    "jobs:process": "ts-node src/jobs/process-pipeline.ts",
+    "jobs:dedupe": "ts-node src/jobs/deduplicate.ts",
+    "apply:batch": "ts-node src/apply/batch-submit.ts",
+    "resume:customize": "ts-node src/resume/customize.ts",
+    "track:status": "ts-node src/applications/track-status.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:up && wait-on tcp:5432 && npm run prisma:migrate",
+    "scrape:auto": "ts-node src/scheduler/scrape-cron.ts",
+    "test": "vitest"
+  },
+  "keywords": [
+    "freelance",
+    "jobs",
+    "automation",
+    "scraping",
+    "portfolio"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "natural": "^6.6.4",
+    "playwright": "^1.45.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.6.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "eslint": "^9.6.0",
+    "prisma": "^5.20.0",
+    "typescript-eslint": "^8.0.1",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.5.4",
+    "vitest": "^1.6.0",
+    "wait-on": "^7.2.0"
+  }
+}

@@ -1,0 +1,90 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+    image: jobfinder-api
+    environment:
+      DATABASE_URL: postgresql://jobfinder:jobfinder@postgres:5432/jobfinder
+      PORT: 4000
+      NODE_ENV: production
+      SCRAPER_UPWORK_SEARCH_TERM: "${SCRAPER_UPWORK_SEARCH_TERM:-entry level full stack engineer remote freelance}"
+      SCRAPER_AUTO_ENABLED: "false"
+      CANDIDATE_NAME: "${CANDIDATE_NAME:-Victor Martinez}"
+      CANDIDATE_EMAIL: "${CANDIDATE_EMAIL:-victorm7rtinez@gmail.com}"
+      CANDIDATE_PHONE: "${CANDIDATE_PHONE:-(956) 530-1954}"
+      CANDIDATE_PORTFOLIO_URL: "${CANDIDATE_PORTFOLIO_URL:-https://victormtz.me}"
+      CANDIDATE_LINKEDIN_URL: "${CANDIDATE_LINKEDIN_URL:-https://www.linkedin.com/in/madebyvictormtz/}"
+      CANDIDATE_LOCATION: "${CANDIDATE_LOCATION:-Remote (Austin, TX timezone)}"
+      CANDIDATE_SKILLS: "${CANDIDATE_SKILLS:-JavaScript, TypeScript, React, Node.js, Express, Prisma, PostgreSQL, Playwright, Blender, Unreal Engine, Adobe CC}"
+      CANDIDATE_TAGLINE: "${CANDIDATE_TAGLINE:-Creative technologist pivoting into full stack development}"
+      AUTO_APPLY_APPROVAL_REQUIRED: "${AUTO_APPLY_APPROVAL_REQUIRED:-true}"
+      AUTO_APPLY_MAX_PER_DAY: "${AUTO_APPLY_MAX_PER_DAY:-3}"
+      AUTO_APPLY_NOTIFICATION_EMAIL: "${AUTO_APPLY_NOTIFICATION_EMAIL:-victorm7rtinez@gmail.com}"
+      AUTO_APPLY_SAVE_PATH: "${AUTO_APPLY_SAVE_PATH:-./outputs/applications}"
+      AUTO_APPLY_GENERATE_MATERIALS: "${AUTO_APPLY_GENERATE_MATERIALS:-true}"
+      AUTO_APPLY_AUTO_SUBMIT: "${AUTO_APPLY_AUTO_SUBMIT:-false}"
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "npx prisma migrate deploy && node dist/index.js"
+    volumes:
+      - ./outputs:/app/outputs
+
+  scraper:
+    image: jobfinder-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://jobfinder:jobfinder@postgres:5432/jobfinder
+      NODE_ENV: production
+      SCRAPER_UPWORK_SEARCH_TERM: "${SCRAPER_UPWORK_SEARCH_TERM:-entry level full stack engineer remote freelance}"
+      SCRAPER_AUTO_ENABLED: "true"
+      SCRAPER_INTERVAL_MINUTES: "${SCRAPER_INTERVAL_MINUTES:-360}"
+      SCRAPER_AUTO_LIMIT: "${SCRAPER_AUTO_LIMIT:-20}"
+      SCRAPER_AUTO_DRY_RUN: "${SCRAPER_AUTO_DRY_RUN:-false}"
+      CANDIDATE_NAME: "${CANDIDATE_NAME:-Victor Martinez}"
+      CANDIDATE_EMAIL: "${CANDIDATE_EMAIL:-victorm7rtinez@gmail.com}"
+      CANDIDATE_PHONE: "${CANDIDATE_PHONE:-(956) 530-1954}"
+      CANDIDATE_PORTFOLIO_URL: "${CANDIDATE_PORTFOLIO_URL:-https://victormtz.me}"
+      CANDIDATE_LINKEDIN_URL: "${CANDIDATE_LINKEDIN_URL:-https://www.linkedin.com/in/madebyvictormtz/}"
+      CANDIDATE_LOCATION: "${CANDIDATE_LOCATION:-Remote (Austin, TX timezone)}"
+      CANDIDATE_SKILLS: "${CANDIDATE_SKILLS:-JavaScript, TypeScript, React, Node.js, Express, Prisma, PostgreSQL, Playwright, Blender, Unreal Engine, Adobe CC}"
+      CANDIDATE_TAGLINE: "${CANDIDATE_TAGLINE:-Creative technologist pivoting into full stack development}"
+      AUTO_APPLY_APPROVAL_REQUIRED: "${AUTO_APPLY_APPROVAL_REQUIRED:-true}"
+      AUTO_APPLY_MAX_PER_DAY: "${AUTO_APPLY_MAX_PER_DAY:-3}"
+      AUTO_APPLY_NOTIFICATION_EMAIL: "${AUTO_APPLY_NOTIFICATION_EMAIL:-victorm7rtinez@gmail.com}"
+      AUTO_APPLY_SAVE_PATH: "${AUTO_APPLY_SAVE_PATH:-./outputs/applications}"
+      AUTO_APPLY_GENERATE_MATERIALS: "${AUTO_APPLY_GENERATE_MATERIALS:-true}"
+      AUTO_APPLY_AUTO_SUBMIT: "${AUTO_APPLY_AUTO_SUBMIT:-false}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: "node dist/src/scheduler/scrape-cron.js"
+    volumes:
+      - ./outputs:/app/outputs
+
+  postgres:
+    image: postgres:16
+    container_name: jobfinder-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobfinder
+      POSTGRES_PASSWORD: jobfinder
+      POSTGRES_DB: jobfinder
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobfinder"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  postgres-data:
