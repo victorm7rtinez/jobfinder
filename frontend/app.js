@@ -14,7 +14,7 @@ const write = (message, data) => {
 };
 
 const request = async (method, path, body) => {
-  const response = await fetch(path, {
+  const response = await fetch(`${API_BASE}/api/${path}`, {
     method,
     headers: {
       "Content-Type": "application/json"
@@ -98,3 +98,5 @@ document.getElementById("applyBtn")?.addEventListener("click", async () => {
     write("Batch application failed", error.message);
   }
 });
+
+const API_BASE = 'http://localhost:4000'; // no trailing /api

@@ -5,9 +5,17 @@ import { runScraper } from "./src/scraper/run";
 import { fetchRecentJobs } from "./src/jobs/persist";
 import { customizeResume } from "./src/resume/customize";
 import { runBatchApplications } from "./src/apply/batch-submit";
+import cors from 'cors';
 
 const app = express();
+app.use(cors({ origin: 'http://localhost:5173' }));
 app.use(express.json());
+
+app.use((req, _res, next) => {
+  req.url = req.url.replace(/\/{2,}/g, '/');
+  req.url = req.url.replace(/(\/api)+/g, '/api');
+  next();
+});
 
 const frontendPath = path.join(process.cwd(), "frontend");
 app.use("/dashboard", express.static(frontendPath, { index: false }));
